@@ -1,0 +1,198 @@
+1. Tema y delimitación inicial  
+Tema general  
+La deserción estudiantil en la educación superior es un problema relevante para las 
+universidades debido a su impacto académico, social y económico. En los últimos años, se 
+busca identificar patrones que permitan predecir qué estudiantes tienen mayor riesgo de 
+abandonar sus estudios  
+ 
+Fenómeno específico  
+Predicción de la deserción universitaria utilizando modelos de Machine Learning , 
+considerando variables relacionadas con el rendimiento académico, características 
+demográficas y factores sociales que pueden influir en la  decisión de deserción  
+ 
+Unidad de análisis  
+La unidad de análisis corresponde a estudiantes universitarios individuales , cuyos datos 
+académicos y personales permiten identificar patrones asociados al riesgo de deserción.  
+ 
+Delimitación temporal y contextual  
+El estudio se centra en investigaciones publicadas entre 2019 y 2025  sobre la aplicación de 
+modelos de Machine Learning en la predicción de deserción estudiantil en educación 
+superior . El análisis se enfoca en estudios que utilizan datasets educativos y variables 
+relacionadas con el desempeño académico, factores socioeconómicos y características del 
+estudiante.  
+ 
+2. Pregunta de investigación  
+La presente investigación se formula como una pregunta de carácter predictivo con 
+componente explicativo , ya que busca no solo estimar la probabilidad de deserción 
+estudiantil, sino también analizar la influencia de variables socioeconómicas en dicha 
+predicción.  
+¿En qué medida los modelos de Machine Learning pueden predecir la deserción 
+estudiantil en educación superior, y cómo influyen los factores socioeconómicos en el 
+desempeño predictivo y la identificación de estudiantes en riesgo?  
+Esta es una pregunta principalmente predictiva , orientada a evaluar el desempeño de 
+modelos en datos no observados (out -of-sample), pero incorpora un componente 
+explicativo al analizar la relevancia de variables socioeconómicas dentro del modelo.  
+ 
+3. Mini -protocolo de revisión (síntesis)  
+PICOC adaptado:  
+• P (Population):  Estudiantes de educación superior  
+• I (Intervention):  Modelos de Machine Learning  
+• C (Comparison):  Comparación entre algoritmos (ej. regresión logística vs Random 
+Forest)  
+• O (Outcome):  Predicción de deserción estudiantil  
+• C (Context):  Educación superior  
+ 
+Cadena de búsqueda:  
+“student dropout” AND “machine learning” AND “higher education” AND (“prediction” 
+OR “classification”)  
+ 
+Criterios de inclusión:  
+1. Artículos publicados entre 2019 y 2025  
+2. Estudios que utilicen modelos de Machine Learning  
+3. Investigaciones enfocadas en educación superior  
+ 
+Criterios de exclusión:  
+1. Estudios sin validación empírica  
+2. Artículos enfocados en educación básica o secundaria  
+3. Trabajos sin métricas de evaluación claras  
+ 
+Número final de artículos incluidos:  
+Se seleccionaron aproximadamente entre 5 y 10 artículos relevantes tras aplicar los criterios 
+definidos.  
+ 
+ 
+Síntesis crítica de la literatura  
+La literatura reciente sobre la predicción de la deserción estudiantil en educación superior 
+mediante técnicas de Machine Learning presenta un desarrollo significativo, con un 
+enfoque predominante en modelos de clasificación supervisada. Entre los algoritm os más 
+utilizados se encuentran la regresión logística, los árboles de decisión, las máquinas de 
+soporte vectorial (SVM) y, de manera destacada, los métodos ensemble como Random 
+Forest y Gradient Boosting. Estos modelos han demostrado una alta capacidad pa ra 
+identificar patrones complejos en los datos, lo que los convierte en herramientas relevantes 
+para abordar el problema de la deserción.  
+Un patrón dominante en los estudios revisados es la priorización de variables académicas 
+como principales predictores del abandono estudiantil. Variables como el promedio de 
+calificaciones, el número de materias reprobadas, la asistencia a clases y el rend imiento en 
+evaluaciones suelen ser consideradas como los factores más influyentes en la predicción. 
+Este énfasis responde a la disponibilidad y facilidad de acceso a este tipo de datos en los 
+sistemas institucionales, así como a su alta correlación directa  con el desempeño 
+académico.  
+Sin embargo, este enfoque implica un supuesto subyacente relevante: que el rendimiento 
+académico es el principal determinante de la deserción. Este supuesto, aunque válido en 
+ciertos contextos, tiende a simplificar un fenómeno que es inherentemente 
+multidi mensional. En particular, diversos estudios sugieren que factores socioeconómicos, 
+como el nivel de ingresos familiares, el acceso a recursos educativos, las condiciones de 
+vivienda y el nivel educativo de los padres, desempeñan un papel significativo en l a 
+permanencia estudiantil. No obstante, estos factores suelen estar subrepresentados en los 
+modelos o ser incluidos de manera superficial, lo que limita la comprensión integral del 
+fenómeno.  
+En cuanto al enfoque metodológico, la mayoría de los trabajos adoptan una perspectiva 
+predominantemente predictiva y técnica , centrada en maximizar el desempeño de los 
+modelos mediante la optimización de hiperparámetros y la comparación entre algoritmos. 
+Este enfoque se refleja en el uso intensivo de métricas como accuracy, precision, recall, F1 -
+score y ROC -AUC. En particular, el uso de ROC -AUC y F1 -score se vuelve relevante en 
+contextos donde existe desbalance de clases, como suele ocurrir en la deserción estudiantil, 
+donde el número de estudiantes que desertan es menor en comparación con aquellos que 
+continúan.  
+A pesar de estos avances, una limitación recurrente en la literatura es la falta de 
+interpretabilidad de los modelos, especialmente en aquellos basados en técnicas más 
+complejas como los métodos ensemble. Aunque estos modelos pueden ofrecer mejores 
+resulta dos predictivos, dificultan la comprensión de las relaciones entre variables y su 
+impacto en la predicción, lo que reduce su utilidad para la toma de decisiones 
+institucionales.  
+Otra limitación importante es el uso de datasets específicos de una sola institución o 
+contexto geográfico, lo que restringe la capacidad de generalización de los resultados. En 
+muchos casos, los modelos son entrenados y evaluados en datos que no represent an la 
+diversidad de condiciones socioeconómicas y académicas presentes en otros entornos 
+educativos, lo que plantea desafíos para su aplicación en contextos más amplios.  
+Asimismo, se observa que varios estudios no integran de manera sistemática el análisis de 
+variables socioeconómicas con el desempeño del modelo. En lugar de evaluar cómo estas 
+variables afectan la predicción, se limitan a incluirlas como variables adiciona les sin 
+explorar su importancia relativa o su interacción con otros factores. Esto refleja una 
+orientación más técnica que analítica, donde el objetivo principal es mejorar métricas de 
+desempeño, dejando en segundo plano la comprensión del fenómeno.  
+En síntesis, la literatura evidencia un avance significativo en el uso de técnicas de Machine 
+Learning para la predicción de la deserción estudiantil, pero también revela una tendencia a 
+privilegiar el rendimiento predictivo sobre la interpretación y el an álisis de factores 
+estructurales. En particular, la limitada integración de variables socioeconómicas y la falta 
+de enfoques interpretativos constituyen aspectos críticos que abren oportunidades para 
+investigaciones que busquen abordar la deserción desde u na perspectiva más integral.  
+ 
+5. Identificación del vacío  
+La literatura revisada evidencia un patrón dominante en el uso de modelos de Machine 
+Learning orientados a la predicción de la deserción estudiantil, con un fuerte énfasis en 
+variables académicas como principal fuente de información.  
+Este enfoque parte del supuesto de que el rendimiento académico es el factor determinante 
+en la deserción, lo cual limita la consideración de variables socioeconómicas como 
+elementos explicativos relevantes. Como resultado, muchos modelos priorizan la prec isión 
+predictiva sin profundizar en la interpretación de factores estructurales.  
+La principal limitación identificada radica en la subrepresentación de factores 
+socioeconómicos  dentro de los modelos predictivos, lo que reduce la capacidad de 
+comprender la deserción como un fenómeno multidimensional.  
+En este contexto, se identifica un vacío de tipo metodológico y empírico , relacionado con 
+la integración y evaluación sistemática de variables socioeconómicas en modelos de 
+Machine Learning para la predicción de la deserción estudiantil.  
+Este vacío se evidencia en múltiples estudios recientes que, aunque logran buenos 
+resultados predictivos, no analizan de manera profunda el impacto de estas variables en el 
+comportamiento del modelo ni en la identificación de estudiantes en riesgo.  
+ 
+6. Declaración formal de contribución  
+El presente proyecto propone desarrollar un modelo de predicción de deserción estudiantil 
+utilizando técnicas de Machine Learning, integrando de manera explícita variables 
+socioeconómicas junto con variables académicas y demográficas.  
+Se empleará un dataset educativo que contenga información relevante sobre estudiantes, 
+incluyendo su rendimiento académico y características personales. Se implementarán 
+modelos como regresión logística y Random Forest, con el fin de comparar su desempeño y 
+analizar la importancia de las variables en la predicción.  
+La contribución principal del estudio consiste en evaluar no solo la capacidad predictiva de 
+los modelos, sino también el impacto de los factores socioeconómicos en la identificación 
+de estudiantes en riesgo, aportando así una perspectiva más integral del fenómeno de la 
+deserción.  
+De esta manera, el proyecto busca generar evidencia que permita no solo predecir la 
+deserción, sino también apoyar la toma de decisiones institucionales orientadas a la 
+intervención temprana.  
+ 
+7. Alcance y viabilidad  
+El proyecto utilizará un dataset educativo previamente identificado (por ejemplo, Student 
+Performance Dataset), el cual contiene información sobre variables académicas, 
+demográficas y algunas variables relacionadas con el contexto del estudiante.  
+• Variable objetivo:  Deserción estudiantil (o proxy como bajo rendimiento / 
+abandono)  
+• Variables principales:  
+o Académicas (notas, rendimiento)  
+o Demográficas (edad, género)  
+o Socioeconómicas (cuando estén disponibles)  
+• Modelos propuestos:  
+o Regresión logística  
+o Random Forest  
+• Métricas:  
+1. Accuracy  
+2. Recall  
+3. F1-score  
+4. ROC -AUC  
+ 
+Alcance:  
+ 
+El estudio se centrará en el desarrollo, entrenamiento y evaluación de modelos de 
+clasificación para la predicción de la deserción estudiantil, así como en el análisis de la 
+importancia de las variables, con énfasis en los factores socioeconómicos. Además,  se 
+realizará una comparación entre modelos con el fin de identificar diferencias en 
+desempeño y capacidad explicativa.  
+El proyecto no abordará el desarrollo de sistemas en producción, implementación 
+institucional en tiempo real ni el uso de técnicas avanzadas como redes neuronales 
+profundas o procesamiento de grandes volúmenes de datos (big data). Asimismo, no se 
+considera rá la recolección de datos primarios, limitándose al uso de datasets 
+existentes.  
+ 
+Viabilidad:  
+El proyecto es viable en un periodo de tres meses, ya que se basa en el uso de datasets 
+disponibles públicamente y herramientas estándar de análisis de datos y Machine 
+Learning, como Python y bibliotecas especializadas (por ejemplo, scikit -learn). La 
+metod ología a emplear está bien documentada en la literatura, lo que reduce la 
+complejidad de implementación.  
+Adicionalmente, el alcance del proyecto está claramente delimitado, lo que permite 
+concentrar esfuerzos en etapas clave como la limpieza de datos, el entrenamiento de 
+modelos y la evaluación de resultados. La disponibilidad de recursos computacionales 
+básicos y el uso de algoritmos eficientes garantizan que el desarrollo pueda 
+completarse dentro del tiempo establecido sin requerimientos técnicos avanzados.  
+ 

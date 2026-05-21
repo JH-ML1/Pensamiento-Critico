@@ -1,0 +1,30 @@
+FORMALIZACIÓN DE LA DECISIÓN DE MODELADO
+Proyecto: Predicción de la Deserción Estudiantil mediante Machine Learning
+
+1. TIPO DE PROBLEMA
+El presente estudio aborda un problema de CLASIFICACIÓN BINARIA. La investigación busca categorizar a los estudiantes en uno de dos estados posibles y excluyentes: "Desertor" (clase positiva) o "No Desertor" (clase negativa). Esta categorización se ajusta a nuestra pregunta de investigación, ya que el objetivo es estimar la probabilidad de que un individuo abandone sus estudios a partir de un conjunto de variables históricas. Al ser la deserción un evento discreto, la clasificación permite identificar de manera clara los perfiles de riesgo, facilitando la toma de decisiones institucionales y la intervención temprana.
+
+2. MODELO SELECCIONADO
+Para abordar este problema, se han seleccionado dos modelos complementarios:
+A. Regresión Logística: Se utiliza como modelo base debido a su naturaleza probabilística y su alta transparencia. Este enfoque permite entender la relación directa entre las variables independientes y la probabilidad de deserción.
+B. Random Forest: Se emplea como modelo de ensamble basado en árboles de decisión. Su enfoque general consiste en promediar las predicciones de múltiples árboles para reducir la varianza y capturar patrones no lineales y complejos entre las variables socioeconómicas y académicas, sin requerir supuestos estrictos sobre la distribución de los datos.
+
+3. JUSTIFICACIÓN DEL MODELO
+La elección de estos modelos responde a la necesidad de equilibrar la capacidad predictiva con la explicabilidad, asegurando coherencia con el diseño metodológico:
+- Pregunta de investigación: Dado que buscamos analizar la influencia de las variables socioeconómicas, estos modelos permiten cuantificar el impacto de dichos factores (mediante coeficientes en LogReg e importancia de variables en RF).
+- Tipo de datos disponibles: El dataset cuenta con una mezcla de variables categóricas y numéricas, las cuales son procesadas eficientemente por estos algoritmos.
+- Propósito del análisis: El propósito es doble: predictivo (para alertar sobre estudiantes en riesgo) y explicativo (para comprender qué factores estructurales están empujando al abandono). La combinación de ambos modelos permite validar los resultados desde dos perspectivas algorítmicas diferentes.
+
+4. ESTRATEGIA DE EVALUACIÓN
+La evaluación del desempeño se basa en métricas seleccionadas específicamente para el contexto de la deserción universitaria:
+- Recall (Sensibilidad): Es la métrica principal. El objetivo institucional es no omitir a ningún estudiante en riesgo; por lo tanto, buscamos minimizar los Falsos Negativos.
+- ROC-AUC: Evalúa la capacidad de discriminación del modelo entre desertores y no desertores de manera integral, siendo una métrica robusta frente al desbalance de clases (2:1) presente en el dataset.
+- F1-Score: Se utiliza para asegurar un balance entre precisión y sensibilidad, evitando que el modelo se incline excesivamente hacia una sola clase.
+- Validación Cruzada y Split 70/30: Se utiliza para garantizar la generalización del modelo y detectar cualquier signo de sobreajuste (overfitting).
+
+5. LIMITACIONES DEL MODELO
+Se han identificado las siguientes limitaciones en el enfoque elegido:
+- No Causalidad: El modelo es de naturaleza observacional y predictiva. Puede identificar asociaciones fuertes, pero no permite establecer relaciones de causa-efecto directas.
+- Datos de Corte Transversal: Al utilizar datos estáticos, el modelo no captura cambios dinámicos en la situación del estudiante a lo largo del tiempo (análisis longitudinal).
+- Representatividad: Los hallazgos están limitados a la población del dataset original. Algunas categorías (como niveles educativos parentales muy altos) tienen una representación baja, lo que puede introducir ruido estadístico en ciertos segmentos.
+- Explicabilidad técnica: Aunque el Random Forest es potente, es menos transparente que la Regresión Logística, lo que puede dificultar la comunicación de reglas de decisión específicas en casos muy complejos.

@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Artículo de investigación: Predicción de Abandono Estudiantil mediante Modelos de Aprendizaje Automático. Análisis exploratorio de datos, modelos predictivos y hallazgos clave por Jhabes E. Rodriguez Enriquez.">
+    <title>Predicción de Deserción Estudiantil | Jhabes Rodriguez</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* ============================================
+           DESIGN SYSTEM & CSS CUSTOM PROPERTIES
+           ============================================ */
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --bg-card-hover: rgba(30, 41, 59, 0.8);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(99, 102, 241, 0.3);
+            --accent-indigo: #6366f1;
+            --accent-violet: #8b5cf6;
+            --accent-cyan: #22d3ee;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-sky: #38bdf8;
+            --gradient-hero: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --text-accent: #a5b4fc;
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.15);
+            --section-padding: 6rem 0;
+            --container-max: 1280px;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::before {
+            content: '';
+            position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 60% 80%, rgba(34,211,238,0.04) 0%, transparent 50%);
+            z-index: -1; animation: ambientShift 20s ease-in-out infinite;
+        }
+        @keyframes ambientShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-2%, 1%) rotate(1deg); }
+            66% { transform: translate(1%, -1%) rotate(-0.5deg); }
+        }
+
+        /* NAVIGATION */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 1rem 2rem;
+            backdrop-filter: blur(20px) saturate(180%);
+            background: rgba(10, 14, 26, 0.75);
+            border-bottom: 1px solid var(--border-glass);
+            transition: var(--transition-smooth);
+        }
+        .navbar.scrolled { padding: 0.6rem 2rem; background: rgba(10, 14, 26, 0.92); box-shadow: 0 4px 30px rgba(0,0,0,0.3); }
+        .nav-container { max-width: var(--container-max); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+        .nav-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-primary); }
+        .nav-logo { width: 36px; height: 36px; border-radius: 10px; background: var(--gradient-hero); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: white; box-shadow: 0 0 20px rgba(99,102,241,0.4); }
+        .nav-title { font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
+        .nav-links { display: flex; list-style: none; gap: 0.25rem; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; padding: 0.5rem 1rem; border-radius: 8px; transition: var(--transition-fast); }
+        .nav-links a:hover { color: var(--text-primary); background: rgba(99,102,241,0.1); }
+        .nav-links a.active { color: var(--accent-indigo); }
+        .nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; background: none; border: none; }
+        .nav-toggle span { display: block; width: 24px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: var(--transition-fast); }
+
+        /* HERO */
+        .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 8rem 2rem 4rem; position: relative; text-align: center; }
+        .hero::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 200px; background: linear-gradient(to top, var(--bg-primary), transparent); pointer-events: none; }
+        .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(99,102,241,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.05) 1px, transparent 1px); background-size: 60px 60px; mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black, transparent); -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black, transparent); animation: gridPulse 4s ease-in-out infinite; }
+        @keyframes gridPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .hero-content { position: relative; z-index: 2; max-width: 900px; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1.2rem; border-radius: 50px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); color: var(--accent-indigo); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 2rem; animation: fadeSlideUp 0.8s ease-out; }
+        .hero-badge .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-emerald); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); } 50% { box-shadow: 0 0 0 8px rgba(16,185,129,0); } }
+        .hero-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1.5rem; animation: fadeSlideUp 0.8s ease-out 0.1s both; }
+        .hero-title .gradient-text { background: var(--gradient-hero); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { font-size: 1.15rem; color: var(--text-secondary); max-width: 700px; margin: 0 auto 2.5rem; line-height: 1.8; animation: fadeSlideUp 0.8s ease-out 0.2s both; }
+        .hero-author { display: inline-flex; align-items: center; gap: 1rem; padding: 0.75rem 1.5rem; background: var(--bg-glass); border: 1px solid var(--border-glass); border-radius: 16px; backdrop-filter: blur(10px); animation: fadeSlideUp 0.8s ease-out 0.3s both; }
+        .hero-author .avatar { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: white; }
+        .hero-author .author-info { text-align: left; }
+        .hero-author .author-name { font-weight: 700; font-size: 0.95rem; }
+        .hero-author .author-role { font-size: 0.8rem; color: var(--text-muted); }
+        .hero-cta-group { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; animation: fadeSlideUp 0.8s ease-out 0.4s both; }
+        .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 2rem; border-radius: 12px; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: var(--transition-fast); cursor: pointer; border: none; font-family: var(--font-sans); }
+        .btn-primary { background: var(--gradient-hero); color: white; box-shadow: 0 4px 20px rgba(99,102,241,0.35); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.5); }
+        .btn-secondary { background: var(--bg-glass); color: var(--text-primary); border: 1px solid var(--border-glass); backdrop-filter: blur(10px); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); transform: translateY(-2px); }
+        .scroll-indicator { position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.75rem; animation: bounce 2s infinite; }
+        .scroll-indicator .mouse { width: 22px; height: 34px; border: 2px solid var(--text-muted); border-radius: 12px; position: relative; }
+        .scroll-indicator .mouse::after { content: ''; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 3px; height: 8px; background: var(--accent-indigo); border-radius: 3px; animation: scrollWheel 2s infinite; }
+        @keyframes scrollWheel { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(10px); } }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CONTAINER & SECTIONS */
+        .container { max-width: var(--container-max); margin: 0 auto; padding: 0 2rem; }
+        section { padding: var(--section-padding); }
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-indigo); margin-bottom: 1rem; }
+        .section-label .icon { font-size: 1rem; }
+        .section-title { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 1rem; }
+        .section-desc { font-size: 1.05rem; color: var(--text-secondary); max-width: 650px; margin: 0 auto; }
+        .section-divider { width: 100%; max-width: var(--container-max); margin: 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--border-glass), transparent); }
+
+        /* KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+        .kpi-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 20px; padding: 2rem; position: relative; overflow: hidden; transition: var(--transition-smooth); backdrop-filter: blur(10px); }
+        .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 20px 20px 0 0; }
+        .kpi-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent-indigo), var(--accent-violet)); }
+        .kpi-card:nth-child(2)::before { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald)); }
+        .kpi-card:nth-child(3)::before { background: linear-gradient(90deg, var(--accent-amber), var(--accent-rose)); }
+        .kpi-card:nth-child(4)::before { background: linear-gradient(90deg, var(--accent-emerald), var(--accent-sky)); }
+        .kpi-card:hover { transform: translateY(-4px); border-color: var(--border-glow); box-shadow: var(--shadow-glow); }
+        .kpi-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 1.25rem; }
+        .kpi-card:nth-child(1) .kpi-icon { background: rgba(99,102,241,0.12); }
+        .kpi-card:nth-child(2) .kpi-icon { background: rgba(34,211,238,0.12); }
+        .kpi-card:nth-child(3) .kpi-icon { background: rgba(245,158,11,0.12); }
+        .kpi-card:nth-child(4) .kpi-icon { background: rgba(16,185,129,0.12); }
+        .kpi-value { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.5rem; font-family: var(--font-mono); }
+        .kpi-card:nth-child(1) .kpi-value { color: var(--accent-indigo); }
+        .kpi-card:nth-child(2) .kpi-value { color: var(--accent-cyan); }
+        .kpi-card:nth-child(3) .kpi-value { color: var(--accent-amber); }
+        .kpi-card:nth-child(4) .kpi-value { color: var(--accent-emerald); }
+        .kpi-label { font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; }
+        .kpi-detail { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-glass); }
+
+        /* MODEL COMPARISON CARDS */
+        .model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .model-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 20px; padding: 2rem; transition: var(--transition-smooth); }
+        .model-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-glow); border-color: var(--border-glow); }
+        .model-card .model-name { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .model-card .model-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .metric-row { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border-glass); }
+        .metric-row:last-child { border-bottom: none; }
+        .metric-name { font-size: 0.88rem; color: var(--text-secondary); font-weight: 500; }
+        .metric-value { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; }
+        .metric-value.high { color: var(--accent-emerald); }
+        .metric-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; margin-top: 0.4rem; overflow: hidden; }
+        .metric-bar-fill { height: 100%; border-radius: 3px; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); width: 0; }
+        .metric-bar-fill.indigo { background: linear-gradient(90deg, var(--accent-indigo), var(--accent-violet)); }
+        .metric-bar-fill.emerald { background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan)); }
+        .metric-bar-fill.amber { background: linear-gradient(90deg, var(--accent-amber), var(--accent-rose)); }
+
+        /* FEATURE IMPORTANCE */
+        .feature-importance { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 20px; padding: 2.5rem; }
+        .feature-row { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .feature-row:last-child { border-bottom: none; }
+        .feature-rank { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; flex-shrink: 0; font-family: var(--font-mono); }
+        .rank-1 { background: rgba(99,102,241,0.15); color: var(--accent-indigo); }
+        .rank-2 { background: rgba(139,92,246,0.15); color: var(--accent-violet); }
+        .rank-3 { background: rgba(34,211,238,0.12); color: var(--accent-cyan); }
+        .rank-4 { background: rgba(245,158,11,0.12); color: var(--accent-amber); }
+        .rank-5 { background: rgba(100,116,139,0.12); color: var(--text-muted); }
+        .feature-name { flex: 0 0 220px; font-size: 0.88rem; font-weight: 600; }
+        .feature-bar-container { flex: 1; height: 28px; background: rgba(255,255,255,0.03); border-radius: 8px; overflow: hidden; position: relative; }
+        .feature-bar { height: 100%; border-radius: 8px; display: flex; align-items: center; justify-content: flex-end; padding-right: 0.75rem; font-size: 0.75rem; font-weight: 700; font-family: var(--font-mono); color: white; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); width: 0; }
+        .bar-academic { background: linear-gradient(90deg, rgba(99,102,241,0.7), rgba(139,92,246,0.9)); }
+        .bar-socio { background: linear-gradient(90deg, rgba(245,158,11,0.7), rgba(244,63,94,0.9)); }
+        .bar-demo { background: linear-gradient(90deg, rgba(34,211,238,0.7), rgba(16,185,129,0.9)); }
+        .feature-type { flex: 0 0 90px; text-align: right; }
+        .feature-type-badge { font-size: 0.68rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+        /* INSIGHTS */
+        .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; }
+        .insight-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 20px; padding: 2rem; transition: var(--transition-smooth); position: relative; overflow: hidden; }
+        .insight-card:hover { transform: translateY(-4px); border-color: var(--border-glow); box-shadow: var(--shadow-glow); }
+        .insight-card .card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+        .insight-card .card-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .insight-card .card-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; }
+        .insight-card .card-body { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.7; }
+        .insight-card .card-body strong { color: var(--text-primary); font-weight: 600; }
+        .insight-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.7rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; margin-top: 1rem; }
+        .tag-academic { background: rgba(99,102,241,0.12); color: var(--accent-indigo); }
+        .tag-socio { background: rgba(245,158,11,0.12); color: var(--accent-amber); }
+        .tag-model { background: rgba(16,185,129,0.12); color: var(--accent-emerald); }
+        .tag-demo { background: rgba(34,211,238,0.12); color: var(--accent-cyan); }
+        .tag-critical { background: rgba(244,63,94,0.12); color: var(--accent-rose); }
+
+        /* ============================================
+           CHART CARDS (EDA SECTION)
+           ============================================ */
+        .eda-subsection { margin-bottom: 3.5rem; }
+        .eda-subsection-header {
+            display: flex; align-items: center; gap: 0.75rem;
+            margin-bottom: 1.75rem; padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-glass);
+        }
+        .eda-subsection-icon {
+            width: 40px; height: 40px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .eda-subsection-title { font-size: 1.2rem; font-weight: 700; }
+        .eda-subsection-desc { font-size: 0.85rem; color: var(--text-muted); margin-left: auto; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        .charts-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 1.75rem;
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-3px);
+        }
+        .chart-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .chart-card-title {
+            font-size: 0.95rem; font-weight: 700; color: var(--text-primary);
+        }
+        .chart-card-badge {
+            padding: 0.2rem 0.6rem; border-radius: 6px;
+            font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        .chart-canvas-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .chart-canvas-wrapper canvas {
+            width: 100% !important;
+        }
+        .chart-card-footer {
+            margin-top: 1rem; padding-top: 0.75rem;
+            border-top: 1px solid var(--border-glass);
+            font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;
+        }
+        .chart-card-footer strong { color: var(--text-secondary); }
+
+        /* Full-width chart card */
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* ============================================
+           CSS HEATMAP (Correlation & Confusion)
+           ============================================ */
+        .heatmap-container { overflow-x: auto; }
+        .heatmap-table {
+            border-collapse: separate;
+            border-spacing: 3px;
+            width: 100%;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+        }
+        .heatmap-table th {
+            padding: 0.5rem 0.4rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .heatmap-table .row-header {
+            text-align: right;
+            padding-right: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            white-space: nowrap;
+        }
+        .heatmap-cell {
+            text-align: center;
+            padding: 0.6rem 0.4rem;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: default;
+            min-width: 48px;
+        }
+        .heatmap-cell:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            z-index: 2;
+            position: relative;
+        }
+
+        /* Confusion matrix */
+        .confusion-grid {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr;
+            grid-template-rows: auto 1fr 1fr;
+            gap: 4px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+        .confusion-label {
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+            padding: 0.5rem;
+        }
+        .confusion-cell {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 12px; padding: 1.25rem;
+            transition: transform 0.2s, box-shadow 0.2s; cursor: default;
+            min-height: 90px;
+        }
+        .confusion-cell:hover { transform: scale(1.03); box-shadow: 0 0 20px rgba(0,0,0,0.3); }
+        .confusion-cell .cell-value {
+            font-size: 1.8rem; font-weight: 900; font-family: var(--font-mono); line-height: 1;
+        }
+        .confusion-cell .cell-label {
+            font-size: 0.68rem; font-weight: 600; margin-top: 0.4rem; opacity: 0.8;
+            text-transform: uppercase; letter-spacing: 0.05em;
+        }
+
+        /* METHODOLOGY TIMELINE */
+        .timeline { position: relative; padding-left: 3rem; }
+        .timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--accent-indigo), var(--accent-violet), var(--accent-cyan), var(--accent-emerald)); border-radius: 2px; }
+        .timeline-item { position: relative; margin-bottom: 2.5rem; padding: 1.5rem 2rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px; transition: var(--transition-smooth); }
+        .timeline-item:hover { transform: translateX(4px); border-color: var(--border-glow); }
+        .timeline-item::before { content: ''; position: absolute; left: -2.35rem; top: 1.75rem; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-indigo); border: 3px solid var(--bg-primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.3); }
+        .timeline-step { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-indigo); margin-bottom: 0.5rem; }
+        .timeline-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .timeline-desc { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+
+        /* ARTICLE CONTENT */
+        .article-layout { display: grid; grid-template-columns: 220px 1fr; gap: 3rem; align-items: start; }
+        .article-sidebar { position: sticky; top: 100px; }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav li { margin-bottom: 0.25rem; }
+        .sidebar-nav a { display: block; padding: 0.5rem 1rem; color: var(--text-muted); text-decoration: none; font-size: 0.82rem; font-weight: 500; border-left: 2px solid transparent; border-radius: 0 8px 8px 0; transition: var(--transition-fast); }
+        .sidebar-nav a:hover, .sidebar-nav a.active { color: var(--accent-indigo); background: rgba(99,102,241,0.06); border-left-color: var(--accent-indigo); }
+        .article-body { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 20px; padding: 3rem; backdrop-filter: blur(10px); }
+        .article-body h2 { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin: 3rem 0 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-glass); letter-spacing: -0.02em; }
+        .article-body h2:first-child { margin-top: 0; }
+        .article-body h3 { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 2rem 0 1rem; }
+        .article-body p { margin-bottom: 1.25rem; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.85; }
+        .article-body ul, .article-body ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+        .article-body li { margin-bottom: 0.6rem; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; }
+        .article-body em { color: var(--text-accent); font-style: italic; }
+        .article-body strong { color: var(--text-primary); font-weight: 600; }
+        .article-abstract { background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.15); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; border-left: 4px solid var(--accent-indigo); }
+        .article-abstract p { font-size: 0.93rem; line-height: 1.85; margin-bottom: 0; }
+        .article-abstract .abstract-label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-indigo); margin-bottom: 0.75rem; }
+        .reference-list { list-style: none; padding-left: 0; }
+        .reference-list li { padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 0.5rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; transition: var(--transition-fast); }
+        .reference-list li:hover { background: rgba(99,102,241,0.05); border-color: rgba(99,102,241,0.15); }
+
+        /* FOOTER */
+        .footer { padding: 3rem 2rem; text-align: center; border-top: 1px solid var(--border-glass); }
+        .footer-content { max-width: var(--container-max); margin: 0 auto; }
+        .footer-text { color: var(--text-muted); font-size: 0.85rem; }
+        .footer-text a { color: var(--accent-indigo); text-decoration: none; }
+        .footer-tech { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .tech-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.8rem; border-radius: 6px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+        /* ANIMATIONS */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .article-layout { grid-template-columns: 1fr; }
+            .article-sidebar { position: static; display: none; }
+            .charts-grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .nav-toggle { display: flex; }
+            .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: rgba(10,14,26,0.95); backdrop-filter: blur(20px); padding: 1rem; border-bottom: 1px solid var(--border-glass); }
+            .hero { padding: 7rem 1.5rem 3rem; }
+            .hero-cta-group { flex-direction: column; align-items: center; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .insights-grid { grid-template-columns: 1fr; }
+            .model-grid { grid-template-columns: 1fr; }
+            .charts-grid, .charts-grid-3 { grid-template-columns: 1fr; }
+            .feature-name { flex: 0 0 140px; font-size: 0.8rem; }
+            .feature-type { display: none; }
+            .article-body { padding: 1.5rem; }
+            section { padding: 4rem 0; }
+        }
+        @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.5); }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="nav-brand">
+                <div class="nav-logo">JR</div>
+                <span class="nav-title">Deserción Estudiantil</span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#dashboard" class="active">Dashboard</a></li>
+                <li><a href="#insights">Insights</a></li>
+                <li><a href="#eda">EDA</a></li>
+                <li><a href="#modelo">Modelo</a></li>
+                <li><a href="#articulo">Artículo</a></li>
+            </ul>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-badge"><span class="pulse-dot"></span> Artículo de Investigación · Machine Learning</div>
+            <h1 class="hero-title">Predicción de <span class="gradient-text">Abandono Estudiantil</span> mediante Aprendizaje Automático</h1>
+            <p class="hero-subtitle">Análisis de factores académicos y socioeconómicos que predicen la deserción universitaria. Modelos de Regresión Logística y Random Forest aplicados sobre 4,424 registros estudiantiles.</p>
+            <div class="hero-author">
+                <div class="avatar">JR</div>
+                <div class="author-info">
+                    <div class="author-name">Jhabes Esteban Rodriguez Enriquez</div>
+                    <div class="author-role">Investigador · Ciencia de Datos</div>
+                </div>
+            </div>
+            <div class="hero-cta-group">
+                <a href="#dashboard" class="btn btn-primary">📊 Ver Dashboard</a>
+                <a href="#articulo" class="btn btn-secondary">📄 Leer Artículo</a>
+            </div>
+        </div>
+        <div class="scroll-indicator"><div class="mouse"></div><span>Desplázate</span></div>
+    </section>
+
+    <!-- KPI DASHBOARD -->
+    <section id="dashboard">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label"><span class="icon">📈</span> Métricas Clave</div>
+                <h2 class="section-title">Dashboard de Resultados</h2>
+                <p class="section-desc">Resumen cuantitativo del modelo predictivo y los principales hallazgos del estudio.</p>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-card reveal">
+                    <div class="kpi-icon">📚</div>
+                    <div class="kpi-value" data-count="4424">0</div>
+                    <div class="kpi-label">Registros Estudiantiles</div>
+                    <div class="kpi-detail">Train: 3,096 · Test: 1,328 · Split 70/30</div>
+                </div>
+                <div class="kpi-card reveal reveal-delay-1">
+                    <div class="kpi-icon">🎯</div>
+                    <div class="kpi-value" data-count="85" data-suffix="%">0%</div>
+                    <div class="kpi-label">Precisión Global del Modelo</div>
+                    <div class="kpi-detail">Convergencia Train/Test ≈ 84-85%</div>
+                </div>
+                <div class="kpi-card reveal reveal-delay-2">
+                    <div class="kpi-icon">⚡</div>
+                    <div class="kpi-value" data-count="91" data-suffix="%" data-prefix="0.">0</div>
+                    <div class="kpi-label">ROC-AUC Score</div>
+                    <div class="kpi-detail">LogReg: 0.9091 · RF: 0.9168</div>
+                </div>
+                <div class="kpi-card reveal reveal-delay-3">
+                    <div class="kpi-icon">🛡️</div>
+                    <div class="kpi-value" data-count="81" data-suffix="%">0%</div>
+                    <div class="kpi-label">Recall (Sensibilidad)</div>
+                    <div class="kpi-detail">4 de cada 5 desertores identificados</div>
+                </div>
+            </div>
+
+            <div class="model-grid">
+                <div class="model-card reveal">
+                    <div class="model-name">🔬 Regresión Logística</div>
+                    <div class="model-desc">Modelo base probabilístico · Alta transparencia e interpretabilidad</div>
+                    <div class="metric-row"><span class="metric-name">Accuracy (Train)</span><span class="metric-value high">84.21%</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill indigo" data-width="84.21"></div></div>
+                    <div class="metric-row"><span class="metric-name">Accuracy (Test)</span><span class="metric-value high">84.79%</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill indigo" data-width="84.79"></div></div>
+                    <div class="metric-row"><span class="metric-name">Recall</span><span class="metric-value high">81%</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill emerald" data-width="81"></div></div>
+                    <div class="metric-row"><span class="metric-name">ROC-AUC</span><span class="metric-value high">0.9091</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill amber" data-width="90.91"></div></div>
+                </div>
+                <div class="model-card reveal reveal-delay-1">
+                    <div class="model-name">🌲 Random Forest</div>
+                    <div class="model-desc">Modelo de ensamble · Captura interacciones no lineales</div>
+                    <div class="metric-row"><span class="metric-name">Accuracy (Train)</span><span class="metric-value high">87.21%</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill indigo" data-width="87.21"></div></div>
+                    <div class="metric-row"><span class="metric-name">Accuracy (Test)</span><span class="metric-value high">84.94%</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill indigo" data-width="84.94"></div></div>
+                    <div class="metric-row"><span class="metric-name">Recall</span><span class="metric-value high">80%</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill emerald" data-width="80"></div></div>
+                    <div class="metric-row"><span class="metric-name">ROC-AUC</span><span class="metric-value high">0.9168</span></div>
+                    <div class="metric-bar"><div class="metric-bar-fill amber" data-width="91.68"></div></div>
+                </div>
+            </div>
+
+            <div class="feature-importance reveal">
+                <div class="section-label" style="margin-bottom:1.5rem;"><span class="icon">🏆</span> Feature Importance — Random Forest</div>
+                <h3 style="font-size:1.3rem;font-weight:800;margin-bottom:2rem;">Jerarquía de Variables Predictoras</h3>
+                <div class="feature-row"><div class="feature-rank rank-1">1</div><div class="feature-name">Materias Aprobadas (2do Sem)</div><div class="feature-bar-container"><div class="feature-bar bar-academic" data-width="100">0.299</div></div><div class="feature-type"><span class="feature-type-badge tag-academic">Académica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-1">2</div><div class="feature-name">Promedio Notas (2do Sem)</div><div class="feature-bar-container"><div class="feature-bar bar-academic" data-width="76">0.227</div></div><div class="feature-type"><span class="feature-type-badge tag-academic">Académica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-2">3</div><div class="feature-name">Materias Aprobadas (1er Sem)</div><div class="feature-bar-container"><div class="feature-bar bar-academic" data-width="50">0.150</div></div><div class="feature-type"><span class="feature-type-badge tag-academic">Académica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-3">4</div><div class="feature-name">Pagos al Día (Tuition)</div><div class="feature-bar-container"><div class="feature-bar bar-socio" data-width="37">0.110</div></div><div class="feature-type"><span class="feature-type-badge tag-socio">Socioeconómica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-4">5</div><div class="feature-name">Promedio Notas (1er Sem)</div><div class="feature-bar-container"><div class="feature-bar bar-academic" data-width="24">0.072</div></div><div class="feature-type"><span class="feature-type-badge tag-academic">Académica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-4">6</div><div class="feature-name">Edad al Ingreso</div><div class="feature-bar-container"><div class="feature-bar bar-demo" data-width="21">0.064</div></div><div class="feature-type"><span class="feature-type-badge tag-demo">Demográfica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-5">7</div><div class="feature-name">Es Deudor</div><div class="feature-bar-container"><div class="feature-bar bar-socio" data-width="13">0.038</div></div><div class="feature-type"><span class="feature-type-badge tag-socio">Socioeconómica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-5">8</div><div class="feature-name">Posee Beca</div><div class="feature-bar-container"><div class="feature-bar bar-socio" data-width="9">0.026</div></div><div class="feature-type"><span class="feature-type-badge tag-socio">Socioeconómica</span></div></div>
+                <div class="feature-row"><div class="feature-rank rank-5">9</div><div class="feature-name">Género</div><div class="feature-bar-container"><div class="feature-bar bar-demo" data-width="5">0.014</div></div><div class="feature-type"><span class="feature-type-badge tag-demo">Demográfica</span></div></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- KEY INSIGHTS -->
+    <section id="insights">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label"><span class="icon">💡</span> Hallazgos Principales</div>
+                <h2 class="section-title">Insights del Análisis</h2>
+                <p class="section-desc">Descubrimientos clave extraídos del EDA, los modelos predictivos y la importancia de variables.</p>
+            </div>
+            <div class="insights-grid">
+                <div class="insight-card reveal">
+                    <div class="card-header"><div class="card-icon" style="background:rgba(99,102,241,0.12);">📐</div><div class="card-title">El 2do Semestre es Decisivo</div></div>
+                    <div class="card-body">Las materias aprobadas en el <strong>segundo semestre</strong> son el predictor #1 de deserción con importancia de <strong>0.299</strong>, casi el doble que el primer semestre. Esto evidencia que la deserción es un <strong>fenómeno acumulativo</strong>.</div>
+                    <span class="insight-tag tag-academic">📊 Rendimiento Académico</span>
+                </div>
+                <div class="insight-card reveal reveal-delay-1">
+                    <div class="card-header"><div class="card-icon" style="background:rgba(245,158,11,0.12);">💰</div><div class="card-title">La Solvencia Financiera Importa Más de lo Esperado</div></div>
+                    <div class="card-body"><strong>"Pagos al día"</strong> emergió como la <strong>4ta variable más importante</strong> (0.110), superando a las notas del primer semestre. Los estudiantes <strong>sin pagos al día tienen ~85% de probabilidad de desertar</strong> vs. ~25% de quienes están solventes.</div>
+                    <span class="insight-tag tag-socio">💸 Factor Socioeconómico</span>
+                </div>
+                <div class="insight-card reveal reveal-delay-2">
+                    <div class="card-header"><div class="card-icon" style="background:rgba(244,63,94,0.12);">⚠️</div><div class="card-title">Los Deudores Desertan al Doble</div></div>
+                    <div class="card-body">La tasa de deserción entre estudiantes <strong>deudores es de ~62%</strong>, más del doble que la de los no deudores (~28%). El endeudamiento institucional temprano actúa como un <strong>catalizador del abandono</strong>.</div>
+                    <span class="insight-tag tag-critical">🔴 Alerta Crítica</span>
+                </div>
+                <div class="insight-card reveal reveal-delay-3">
+                    <div class="card-header"><div class="card-icon" style="background:rgba(16,185,129,0.12);">🎓</div><div class="card-title">Las Becas Reducen la Deserción 3x</div></div>
+                    <div class="card-body">Los becarios presentan una tasa de deserción de solo <strong>~12%</strong>, comparada con ~39% de los no becarios. Las becas actúan como un <strong>factor protector significativo</strong>.</div>
+                    <span class="insight-tag tag-socio">🎯 Intervención Clave</span>
+                </div>
+                <div class="insight-card reveal">
+                    <div class="card-header"><div class="card-icon" style="background:rgba(34,211,238,0.12);">👤</div><div class="card-title">Género y Edad: Perfiles de Riesgo</div></div>
+                    <div class="card-body">Los <strong>hombres</strong> presentan una tasa de deserción de <strong>~45%</strong> vs. ~25% de las mujeres. Los desertores tienden a tener una <strong>edad de ingreso mayor</strong> (mediana ~25 años) vs. no desertores (~20 años).</div>
+                    <span class="insight-tag tag-demo">👥 Demográfico</span>
+                </div>
+                <div class="insight-card reveal reveal-delay-1">
+                    <div class="card-header"><div class="card-icon" style="background:rgba(139,92,246,0.12);">🧠</div><div class="card-title">El Modelo No Sobreajusta</div></div>
+                    <div class="card-body">La diferencia entre accuracy de entrenamiento y test es mínima: <strong>LogReg: 84.21% vs 84.79%</strong> y <strong>RF: 87.21% vs 84.94%</strong>. Los patrones capturados son <strong>estructurales y generalizables</strong>.</div>
+                    <span class="insight-tag tag-model">✅ Validación del Modelo</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         EDA SECTION — INTERACTIVE CHARTS
+         ============================================================ -->
+    <section id="eda">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label"><span class="icon">🔍</span> Análisis Exploratorio</div>
+                <h2 class="section-title">Visualizaciones del EDA</h2>
+                <p class="section-desc">Exploración visual interactiva de las tres dimensiones analíticas: socioeconómica, demográfica y académica.</p>
+            </div>
+
+            <!-- ── SUB-SECTION 1: SOCIOECONÓMICO ── -->
+            <div class="eda-subsection">
+                <div class="eda-subsection-header">
+                    <div class="eda-subsection-icon" style="background:rgba(245,158,11,0.12);">💰</div>
+                    <div class="eda-subsection-title">Factores Socioeconómicos</div>
+                    <div class="eda-subsection-desc">Impacto de becas, deudas y solvencia en la deserción</div>
+                </div>
+                <div class="charts-grid">
+                    <!-- Chart 1: Distribution -->
+                    <div class="chart-card reveal">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Distribución General de Deserción</span>
+                            <span class="chart-card-badge tag-socio">Doughnut</span>
+                        </div>
+                        <div class="chart-canvas-wrapper" style="max-width:320px;margin:0 auto;">
+                            <canvas id="chartDistribution"></canvas>
+                        </div>
+                        <div class="chart-card-footer"><strong>32.1%</strong> de los estudiantes abandonaron sus estudios. Ratio de desbalanceo ~2:1.</div>
+                    </div>
+                    <!-- Chart 2: Scholarship -->
+                    <div class="chart-card reveal reveal-delay-1">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Tasa de Deserción vs Beca</span>
+                            <span class="chart-card-badge tag-socio">Barras</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartScholarship"></canvas></div>
+                        <div class="chart-card-footer">Las becas reducen la deserción de <strong>39%</strong> a <strong>12%</strong>. Factor protector significativo.</div>
+                    </div>
+                    <!-- Chart 3: Debtor -->
+                    <div class="chart-card reveal">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Tasa de Deserción vs Deudor</span>
+                            <span class="chart-card-badge tag-critical">Alerta</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartDebtor"></canvas></div>
+                        <div class="chart-card-footer">Los deudores tienen <strong>2.2x</strong> más probabilidad de desertar frente a los no deudores.</div>
+                    </div>
+                    <!-- Chart 4: Tuition -->
+                    <div class="chart-card reveal reveal-delay-1">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Tasa de Deserción vs Pagos al Día</span>
+                            <span class="chart-card-badge tag-critical">Crítico</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartTuition"></canvas></div>
+                        <div class="chart-card-footer">La variable con mayor contraste: <strong>85% vs 25%</strong> de deserción. 4ta variable más importante del RF.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SUB-SECTION 2: DEMOGRÁFICO ── -->
+            <div class="eda-subsection">
+                <div class="eda-subsection-header">
+                    <div class="eda-subsection-icon" style="background:rgba(34,211,238,0.12);">👥</div>
+                    <div class="eda-subsection-title">Factores Demográficos y Familiares</div>
+                    <div class="eda-subsection-desc">Género, edad y nivel educativo parental</div>
+                </div>
+                <div class="charts-grid">
+                    <!-- Chart 5: Gender -->
+                    <div class="chart-card reveal">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Tasa de Deserción por Género</span>
+                            <span class="chart-card-badge tag-demo">Barras</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartGender"></canvas></div>
+                        <div class="chart-card-footer">Los hombres desertan <strong>1.8x</strong> más que las mujeres: <strong>45% vs 25%</strong>.</div>
+                    </div>
+                    <!-- Chart 6: Age -->
+                    <div class="chart-card reveal reveal-delay-1">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Edad Promedio al Ingreso</span>
+                            <span class="chart-card-badge tag-demo">Comparación</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartAge"></canvas></div>
+                        <div class="chart-card-footer">Los desertores ingresan en promedio <strong>5 años más tarde</strong>. Mayor edad = mayor riesgo.</div>
+                    </div>
+                    <!-- Chart 7: Mother Education -->
+                    <div class="chart-card reveal">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Deserción vs Educación de la Madre</span>
+                            <span class="chart-card-badge tag-demo">Horizontal</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartMother"></canvas></div>
+                        <div class="chart-card-footer">Madres con <strong>Posgrado</strong> tienen hijos con menor deserción (<strong>24%</strong>).</div>
+                    </div>
+                    <!-- Chart 8: Father Education -->
+                    <div class="chart-card reveal reveal-delay-1">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Deserción vs Educación del Padre</span>
+                            <span class="chart-card-badge tag-demo">Horizontal</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartFather"></canvas></div>
+                        <div class="chart-card-footer">Padres con educación <strong>Superior</strong> o <strong>Básica</strong> muestran tasas similares (~28%).</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SUB-SECTION 3: ACADÉMICO ── -->
+            <div class="eda-subsection">
+                <div class="eda-subsection-header">
+                    <div class="eda-subsection-icon" style="background:rgba(99,102,241,0.12);">📚</div>
+                    <div class="eda-subsection-title">Rendimiento Académico y Correlaciones</div>
+                    <div class="eda-subsection-desc">Notas, materias aprobadas y correlaciones</div>
+                </div>
+                <div class="charts-grid">
+                    <!-- Chart 9: Grades Comparison -->
+                    <div class="chart-card reveal">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Promedio de Notas por Semestre</span>
+                            <span class="chart-card-badge tag-academic">Agrupado</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartGrades"></canvas></div>
+                        <div class="chart-card-footer">La brecha de notas entre desertores y no desertores se <strong>amplía en el 2do semestre</strong>.</div>
+                    </div>
+                    <!-- Chart 10: Units Approved -->
+                    <div class="chart-card reveal reveal-delay-1">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Materias Aprobadas por Semestre</span>
+                            <span class="chart-card-badge tag-academic">Agrupado</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartUnits"></canvas></div>
+                        <div class="chart-card-footer">Los no desertores aprueban <strong>4x más materias</strong> en el segundo semestre.</div>
+                    </div>
+                    <!-- Chart 11: Correlation Matrix -->
+                    <div class="chart-card reveal full-width">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Matriz de Correlación de Variables Clave</span>
+                            <span class="chart-card-badge tag-academic">Heatmap</span>
+                        </div>
+                        <div class="heatmap-container" id="correlationMatrix"></div>
+                        <div class="chart-card-footer">La correlación más fuerte con la deserción: <strong>Notas 2do Sem (−0.57)</strong> y <strong>Notas 1er Sem (−0.48)</strong>. Las variables financieras también muestran correlación significativa: <strong>Pagos al Día (−0.43)</strong>.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SUB-SECTION 4: MODELO ── -->
+            <div class="eda-subsection">
+                <div class="eda-subsection-header">
+                    <div class="eda-subsection-icon" style="background:rgba(16,185,129,0.12);">🤖</div>
+                    <div class="eda-subsection-title">Resultados del Modelo Predictivo</div>
+                    <div class="eda-subsection-desc">Matriz de confusión e importancia de variables</div>
+                </div>
+                <div class="charts-grid">
+                    <!-- Chart 12: Confusion Matrix -->
+                    <div class="chart-card reveal">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Matriz de Confusión — Random Forest</span>
+                            <span class="chart-card-badge tag-model">Test Set</span>
+                        </div>
+                        <div style="padding: 1rem 0;">
+                            <div class="confusion-grid">
+                                <!-- Header row -->
+                                <div class="confusion-label"></div>
+                                <div class="confusion-label" style="color:var(--accent-emerald);">Pred: No (0)</div>
+                                <div class="confusion-label" style="color:var(--accent-indigo);">Pred: Sí (1)</div>
+                                <!-- Row 1: Real No -->
+                                <div class="confusion-label">Real: No (0)</div>
+                                <div class="confusion-cell" style="background:rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.3);">
+                                    <span class="cell-value" style="color:var(--accent-emerald);">788</span>
+                                    <span class="cell-label" style="color:var(--accent-emerald);">Verdadero Neg.</span>
+                                </div>
+                                <div class="confusion-cell" style="background:rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.15);">
+                                    <span class="cell-value" style="color:var(--accent-rose);">113</span>
+                                    <span class="cell-label" style="color:var(--accent-rose);">Falso Pos.</span>
+                                </div>
+                                <!-- Row 2: Real Sí -->
+                                <div class="confusion-label">Real: Sí (1)</div>
+                                <div class="confusion-cell" style="background:rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.15);">
+                                    <span class="cell-value" style="color:var(--accent-amber);">87</span>
+                                    <span class="cell-label" style="color:var(--accent-amber);">Falso Neg.</span>
+                                </div>
+                                <div class="confusion-cell" style="background:rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.3);">
+                                    <span class="cell-value" style="color:var(--accent-indigo);">340</span>
+                                    <span class="cell-label" style="color:var(--accent-indigo);">Verdadero Pos.</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-card-footer"><strong>87 falsos negativos</strong> — estudiantes en riesgo no detectados. El Recall de 80% minimiza este costo crítico.</div>
+                    </div>
+                    <!-- Chart 13: Feature Importance Bar Chart -->
+                    <div class="chart-card reveal reveal-delay-1">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Importancia de Variables (Gini)</span>
+                            <span class="chart-card-badge tag-model">Random Forest</span>
+                        </div>
+                        <div class="chart-canvas-wrapper"><canvas id="chartFeatureImportance"></canvas></div>
+                        <div class="chart-card-footer">Las 3 variables <strong>académicas top</strong> acumulan el <strong>67.6%</strong> de la importancia total del modelo.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- METHODOLOGY -->
+    <section id="modelo">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label"><span class="icon">⚙️</span> Pipeline de ML</div>
+                <h2 class="section-title">Metodología del Modelo</h2>
+                <p class="section-desc">Flujo completo del pipeline de aprendizaje automático desde la preparación de datos hasta la evaluación.</p>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item reveal"><div class="timeline-step">Paso 1 · Datos</div><div class="timeline-title">Carga y Limpieza del Dataset</div><div class="timeline-desc">Base de datos secundaria con 4,424 observaciones y 37 variables. Sin valores nulos significativos. Variable objetivo binaria: Dropout (1) vs Enrolled/Graduate (0). Proporción de clases ~2:1.</div></div>
+                <div class="timeline-item reveal reveal-delay-1"><div class="timeline-step">Paso 2 · Features</div><div class="timeline-title">Selección de Características</div><div class="timeline-desc">9 variables seleccionadas en 3 dimensiones: <strong>Académicas</strong> (aprobaciones y notas del 1er y 2do semestre), <strong>Socioeconómicas</strong> (becas, deudas, solvencia), <strong>Demográficas</strong> (género, edad).</div></div>
+                <div class="timeline-item reveal reveal-delay-2"><div class="timeline-step">Paso 3 · Split</div><div class="timeline-title">Particionamiento Estratificado 70/30</div><div class="timeline-desc">3,096 muestras de entrenamiento y 1,328 de evaluación, con estratificación. StandardScaler para numéricas, passthrough para binarias.</div></div>
+                <div class="timeline-item reveal reveal-delay-3"><div class="timeline-step">Paso 4 · Modelos</div><div class="timeline-title">Entrenamiento de Algoritmos</div><div class="timeline-desc"><strong>Regresión Logística</strong> (class_weight='balanced') para transparencia. <strong>Random Forest</strong> (100 árboles, max_depth=8, min_samples_leaf=5) para interacciones no lineales y Feature Importance.</div></div>
+                <div class="timeline-item reveal"><div class="timeline-step">Paso 5 · Evaluación</div><div class="timeline-title">Métricas y Control de Overfitting</div><div class="timeline-desc">Métrica primaria: <strong>Recall</strong>. Complementarias: ROC-AUC, F1-Score, Accuracy. Verificación de overfitting: convergencia train/test < 3%.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- FULL ARTICLE -->
+    <section id="articulo">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-label"><span class="icon">📄</span> Artículo Completo</div>
+                <h2 class="section-title">Publicación de Investigación</h2>
+                <p class="section-desc">Texto íntegro del artículo científico con resumen, metodología, resultados y conclusiones.</p>
+            </div>
+            <div class="article-layout">
+                <aside class="article-sidebar">
+                    <ul class="sidebar-nav">
+                        <li><a href="#art-resumen" class="active">Resumen</a></li>
+                        <li><a href="#art-intro">1. Introducción</a></li>
+                        <li><a href="#art-lit">2. Rev. de Literatura</a></li>
+                        <li><a href="#art-datos">3. Datos</a></li>
+                        <li><a href="#art-metodo">4. Metodología</a></li>
+                        <li><a href="#art-resultados">5. Resultados</a></li>
+                        <li><a href="#art-calidad">6. Calidad del Modelo</a></li>
+                        <li><a href="#art-discusion">7. Discusión</a></li>
+                        <li><a href="#art-limitaciones">8. Limitaciones</a></li>
+                        <li><a href="#art-conclusiones">9. Conclusiones</a></li>
+                        <li><a href="#art-refs">10. Referencias</a></li>
+                    </ul>
+                </aside>
+                <div class="article-body">
+                    <h2 id="art-resumen">Resumen</h2>
+                    <div class="article-abstract">
+                        <span class="abstract-label">Abstract</span>
+                        <p>Este artículo analiza los factores predictores de la deserción estudiantil en la educación superior mediante la implementación de modelos de aprendizaje automático. A partir de una base de datos secundaria que agrupa características académicas, demográficas y socioeconómicas de estudiantes universitarios, se estimaron modelos de Regresión Logística y <em>Random Forest</em> para evaluar el peso relativo de las condiciones financieras frente al rendimiento académico. La estrategia metodológica incluyó un enfoque de clasificación binaria centrado en maximizar la sensibilidad (Recall) para la identificación temprana de estudiantes en riesgo. Los resultados indican que, si bien el rendimiento académico (aprobación y calificaciones semestrales) constituye el principal predictor del abandono, variables socioeconómicas como la solvencia arancelaria y el estado de endeudamiento institucional mantienen una asociación significativa con la probabilidad de deserción. El modelo logra una precisión global del 85% y un área bajo la curva ROC superior a 0.90. Aunque el diseño de corte transversal impide establecer causalidad, los hallazgos sugieren que las intervenciones institucionales deben considerar una visión multidimensional que integre las barreras económicas como factores de riesgo determinantes.</p>
+                    </div>
+                    <h2 id="art-intro">1. Introducción</h2>
+                    <p>La deserción estudiantil en la educación superior constituye un problema crítico con amplias repercusiones individuales, institucionales y sociales. Históricamente, las estrategias de retención se han diseñado en torno al monitoreo exclusivo del rendimiento académico, bajo la premisa de que el fracaso en las evaluaciones es el detonante principal del abandono escolar. No obstante, en contextos universitarios caracterizados por la diversidad sociodemográfica, la interrupción de los estudios suele estar mediada por tensiones adicionales, tales como la presión financiera, la carga laboral y el nivel educativo del entorno familiar.</p>
+                    <p>En este marco, la literatura reciente ha subrayado la necesidad de transitar hacia modelos de alerta temprana que incorporen factores socioeconómicos y estructurales para obtener una comprensión integral del riesgo de deserción (Tinto, 1993; Romero & Ventura, 2020). La presente investigación tiene como objetivo fundamental analizar la capacidad predictiva de los modelos de aprendizaje automático y determinar en qué medida las variables socioeconómicas contribuyen a mejorar el desempeño y la explicabilidad del modelo frente a los predictores estrictamente académicos.</p>
+                    <p>El documento está organizado de la siguiente manera: en la segunda sección, se presenta una revisión de literatura que fundamenta el abordaje multidimensional del abandono. En la tercera sección, se detallan los datos y la operacionalización de las variables. Posteriormente, la cuarta sección explica la metodología y los algoritmos seleccionados. La quinta y sexta sección exponen y evalúan los resultados del modelo. Finalmente, se presenta una discusión teórica, seguida de las limitaciones del estudio y las conclusiones principales.</p>
+                    <h2 id="art-lit">2. Revisión de la Literatura</h2>
+                    <p>La investigación sobre la retención y el abandono universitario ha evolucionado desde enfoques puramente descriptivos hacia arquitecturas predictivas basadas en <em>Educational Data Mining</em> (EDM). La literatura ha identificado consistentemente dos grandes grupos de factores asociados al éxito o fracaso estudiantil: los indicadores de integración académica y las características sociodemográficas de entrada (Alharthi et al., 2019).</p>
+                    <p>Por un lado, la mayoría de los sistemas de predicción priorizan variables extraídas de los Sistemas de Gestión de Aprendizaje (LMS), como las calificaciones históricas, los créditos matriculados y el porcentaje de asistencia. Modelos como el <em>Random Forest</em> o <em>XGBoost</em> entrenados exclusivamente con estas variables alcanzan altas métricas de desempeño, demostrando empíricamente que el comportamiento académico a corto plazo es un fuerte indicador de continuidad (Cho et al., 2023).</p>
+                    <p>Sin embargo, esta tendencia técnica presenta un vacío de explicabilidad estructural. Diferentes autores advierten que basar la predicción únicamente en el rendimiento asume de forma subyacente que las fallas son estrictamente cognitivas o de esfuerzo (Provost & Fawcett, 2013). Contrastantemente, estudios enfocados en el bienestar universitario destacan que la solvencia arancelaria, el endeudamiento temprano y la falta de estímulos económicos (becas) operan como catalizadores del bajo rendimiento y, consecuentemente, de la deserción.</p>
+                    <h2 id="art-datos">3. Datos y Operacionalización</h2>
+                    <p>El estudio utiliza una base de datos secundaria consolidada a nivel de estudiante, compuesta por variables sociodemográficas, socioeconómicas y registros de expediente académico. La unidad de análisis corresponde a individuos matriculados en una institución de educación superior.</p>
+                    <p>La muestra inicial cuenta con un total de 4,424 observaciones, las cuales se sometieron a un proceso de depuración estadística y tratamiento de desbalanceo, resultando en un particionamiento de 3,096 registros para la fase de entrenamiento y 1,328 registros para la fase de evaluación (<em>test set</em>).</p>
+                    <p>La variable dependiente, el estado del estudiante (<em>Target</em>), fue operacionalizada como una categoría binaria donde el valor "1" indica el evento de deserción (<em>Dropout</em>) y el valor "0" representa la continuidad o titulación (<em>Enrolled/Graduate</em>). Por su parte, las variables independientes se estructuran en tres dimensiones:</p>
+                    <ul>
+                        <li><strong>Dimensión Académica:</strong> Se mide mediante el número de unidades curriculares aprobadas en el primer y segundo semestre, así como los promedios de calificación obtenidos en dichos periodos.</li>
+                        <li><strong>Dimensión Demográfica:</strong> Incluye características inherentes al individuo como el género y la edad de matriculación (<em>Age at enrollment</em>).</li>
+                        <li><strong>Dimensión Socioeconómica:</strong> Agrupa condiciones institucionales que reflejan el estado financiero del estudiante, tales como el nivel de endeudamiento (<em>Debtor</em>), la solvencia en el pago de la matrícula (<em>Tuition fees up to date</em>) y el estatus de beneficiario de incentivos económicos (<em>Scholarship holder</em>).</li>
+                    </ul>
+                    <h2 id="art-metodo">4. Metodología o Estrategia de Análisis</h2>
+                    <p>La estrategia metodológica adoptada combina un diseño de investigación explicativo y predictivo, ejecutado a través de técnicas de aprendizaje automático (<em>Machine Learning</em>) supervisado. Dado que el fenómeno de interés es dicotómico (desertar o no desertar), se plantea un problema formal de clasificación binaria.</p>
+                    <p>Para responder a la pregunta de investigación y equilibrar la capacidad predictiva con la necesidad de interpretar estructuralmente las variables, se estimaron y compararon dos algoritmos:</p>
+                    <ol>
+                        <li><strong>Regresión Logística:</strong> Seleccionada como modelo base probabilístico por su rigurosidad estadística y transparencia. Permite una inferencia directa sobre cómo los cambios en las variables socioeconómicas y académicas incrementan o reducen los logaritmos de probabilidad (<em>log-odds</em>) del abandono.</li>
+                        <li><strong>Random Forest:</strong> Seleccionado como modelo de ensamble para el manejo multivariado complejo. Su inclusión se justifica por su capacidad nativa para capturar interacciones no lineales entre el desempeño académico y las restricciones financieras, así como por su propiedad de extraer la jerarquía de predictores mediante la métrica de <em>Feature Importance</em> (Impureza de Gini).</li>
+                    </ol>
+                    <h3>Métricas de Evaluación</h3>
+                    <p>Dado el desbalance inherente en problemas de deserción educativa, el desempeño no se evaluó basándose en la exactitud global (<em>Accuracy</em>). La métrica de optimización primaria establecida fue la <strong>Sensibilidad (<em>Recall</em>)</strong> de la clase positiva, bajo la premisa de que el costo institucional de omitir a un estudiante vulnerable (falso negativo) es sustancialmente superior al de alertar a un alumno estable.</p>
+                    <h2 id="art-resultados">5. Resultados</h2>
+                    <p>El proceso de modelamiento generó métricas de desempeño robustas para ambas arquitecturas algorítmicas, superando consistentemente los niveles base de predicción esperados.</p>
+                    <p>En primer lugar, la Regresión Logística logró identificar a los estudiantes en riesgo con un nivel de sensibilidad (<em>Recall</em>) del 81% sobre el conjunto de prueba. El modelo alcanzó un puntaje ROC-AUC de 0.9091. De forma paralela, el modelo de <em>Random Forest</em> reportó una sensibilidad del 80% frente a la deserción, un ROC-AUC de 0.9168 y un F1-Score armónico del 77%.</p>
+                    <p>El análisis de la Importancia de Variables (<em>Feature Importance</em>) evidencia un patrón empírico contundente. El número de unidades curriculares aprobadas en el segundo semestre (0.299) y su respectiva calificación (0.227) acumulan la mayor parte de la reducción de entropía del modelo.</p>
+                    <p>Sin embargo, el hallazgo más destacable radica en el peso de la dimensión socioeconómica: la condición de estar solvente financieramente con la institución (<em>Tuition fees up to date</em>) emergió como la cuarta variable más decisiva del modelo (0.110), superando en impacto predictivo a factores como las notas de primer semestre (0.072) o la edad de ingreso (0.064).</p>
+                    <h2 id="art-calidad">6. Evaluación de la Calidad del Modelo</h2>
+                    <p>La Regresión Logística exhibió una alta generalización, con un <em>Accuracy</em> en entrenamiento de 84.21% frente a un 84.79% en evaluación empírica. Por su parte, el <em>Random Forest</em> evidenció una tasa de entrenamiento del 87.21% y una tasa de evaluación del 84.94%. Esta estrecha convergencia permite afirmar que la capacidad explicativa del modelo es estable y refleja patrones estructurales.</p>
+                    <h2 id="art-discusion">7. Discusión</h2>
+                    <p>Los resultados obtenidos sugieren que el abandono estudiantil en la población analizada es un proceso impulsado primordialmente por el rezago y la acumulación de fracasos académicos, lo que es consistente con las teorías clásicas de la permanencia educativa (Tinto, 1993). El hecho de que el desempeño en el segundo semestre tenga un impacto casi del doble sobre la predicción evidencia que la deserción es un fenómeno acumulativo.</p>
+                    <p>No obstante, la contribución teórica y práctica de este estudio reside en la comprobación empírica del impacto socioeconómico. El hecho de que la solvencia arancelaria supere a diversas variables académicas como predictor de retención confirma la hipótesis inicial: las presiones y barreras financieras no son elementos de contexto, sino atributos centrales del perfil de riesgo del estudiante.</p>
+                    <h2 id="art-limitaciones">8. Limitaciones, Robustez y Sensibilidad</h2>
+                    <p>A pesar de la consistencia predictiva, el diseño metodológico presenta restricciones. La limitación principal es la naturaleza transversal y observacional de los datos, lo cual imposibilita establecer formalmente vectores de causalidad; los resultados miden asociaciones probabilísticas, no relaciones causa-efecto deterministas.</p>
+                    <p>Adicionalmente, se identifica un sesgo de variables omitidas. Factores externos subyacentes fundamentales, como el nivel de ingresos familiares real, el estrato de residencia, el estado de salud psicosocial y la necesidad de vinculación al mercado laboral, carecen de representación en la matriz.</p>
+                    <h2 id="art-conclusiones">9. Conclusiones</h2>
+                    <p>En síntesis, este estudio demuestra que los algoritmos de aprendizaje automático, particularmente cuando son diseñados priorizando la sensibilidad métrica, constituyen herramientas de alta efectividad para la identificación precoz del abandono universitario. La incorporación de variables como la morosidad y el flujo de pagos no solo incrementa la robustez estadística, sino que ancla el modelo a una realidad sociodemográfica interpretable e intervenible.</p>
+                    <p>Si bien la incapacidad de abstraer determinismos causales es una limitante ineludible, las implicaciones institucionales son claras: la política de retención del estudiante contemporáneo exige una sinergia directa entre los departamentos de desempeño académico y soporte financiero.</p>
+                    <h2 id="art-refs">10. Referencias</h2>
+                    <ul class="reference-list">
+                        <li>Alharthi, A. A. A., Spruit, M. R., & Janzen, A. W. (2019). Early prediction of student dropout using machine learning: A systematic review. <em>Computers & Education</em>, 137, 34-45.</li>
+                        <li>Breiman, L. (2001). Random forests. <em>Machine Learning</em>, 45(1), 5-32.</li>
+                        <li>Cho, Y. S., et al. (2023). A study on dropout prediction for university students using machine learning. <em>International Journal of Educational Technology</em>.</li>
+                        <li>Contreras, J. J., et al. (2023). Drop-out prediction in higher education using empirical imbalanced dataset. <em>Educational Data Mining Review</em>.</li>
+                        <li>Provost, F., & Fawcett, T. (2013). <em>Data science for business</em>. O'Reilly Media.</li>
+                        <li>Romero, C., & Ventura, S. (2020). Educational data mining and learning analytics: An updated survey. <em>WIREs Data Mining and Knowledge Discovery</em>, 10(3).</li>
+                        <li>Tinto, V. (1993). <em>Leaving college: Rethinking the causes and cures of student attrition</em>. University of Chicago Press.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-text">© 2026 · <strong>Jhabes Esteban Rodriguez Enriquez</strong> · Predicción de Deserción Estudiantil</p>
+            <div class="footer-tech">
+                <span class="tech-badge">🐍 Python</span>
+                <span class="tech-badge">📊 Scikit-Learn</span>
+                <span class="tech-badge">🌲 Random Forest</span>
+                <span class="tech-badge">📈 Chart.js</span>
+                <span class="tech-badge">🧮 Pandas + NumPy</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+         JAVASCRIPT
+         ============================================================ -->
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // ── GLOBAL CHART.JS DEFAULTS (Dark Theme) ──
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(17, 24, 39, 0.95)';
+        Chart.defaults.plugins.tooltip.titleColor = '#f1f5f9';
+        Chart.defaults.plugins.tooltip.bodyColor = '#94a3b8';
+        Chart.defaults.plugins.tooltip.borderColor = 'rgba(99, 102, 241, 0.3)';
+        Chart.defaults.plugins.tooltip.borderWidth = 1;
+        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+        Chart.defaults.plugins.tooltip.padding = 12;
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        Chart.defaults.plugins.legend.labels.pointStyle = 'circle';
+        Chart.defaults.animation.duration = 1200;
+        Chart.defaults.animation.easing = 'easeOutQuart';
+
+        // ── COLOR PALETTE ──
+        const C = {
+            indigo: '#6366f1', violet: '#8b5cf6', cyan: '#22d3ee', emerald: '#10b981',
+            amber: '#f59e0b', rose: '#f43f5e', sky: '#38bdf8', slate: '#64748b',
+            indigoA: 'rgba(99,102,241,0.75)', violetA: 'rgba(139,92,246,0.75)',
+            cyanA: 'rgba(34,211,238,0.75)', emeraldA: 'rgba(16,185,129,0.75)',
+            amberA: 'rgba(245,158,11,0.75)', roseA: 'rgba(244,63,94,0.75)',
+            skyA: 'rgba(56,189,248,0.75)'
+        };
+
+        // Helper: create gradient fill
+        function createGradient(ctx, c1, c2, vertical = true) {
+            const g = vertical
+                ? ctx.createLinearGradient(0, 0, 0, ctx.canvas.height)
+                : ctx.createLinearGradient(0, 0, ctx.canvas.width, 0);
+            g.addColorStop(0, c1);
+            g.addColorStop(1, c2);
+            return g;
+        }
+
+        // ── CHART 1: Distribution Doughnut ──
+        const ctx1 = document.getElementById('chartDistribution').getContext('2d');
+        new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['Desertores (Dropout)', 'No Desertores (Enrolled/Graduate)'],
+                datasets: [{
+                    data: [1421, 3003],
+                    backgroundColor: [C.rose, C.emerald],
+                    borderColor: ['rgba(244,63,94,0.3)', 'rgba(16,185,129,0.3)'],
+                    borderWidth: 2,
+                    hoverOffset: 12,
+                    spacing: 4
+                }]
+            },
+            options: {
+                cutout: '65%',
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: (c) => `${c.label}: ${c.raw.toLocaleString()} (${((c.raw / 4424) * 100).toFixed(1)}%)`
+                        }
+                    }
+                }
+            }
+        });
+
+        // ── CHART 2: Scholarship ──
+        const ctx2 = document.getElementById('chartScholarship').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['Sin Beca', 'Con Beca'],
+                datasets: [{
+                    label: 'Tasa de Deserción (%)',
+                    data: [39, 12],
+                    backgroundColor: [C.roseA, C.emeraldA],
+                    borderColor: [C.rose, C.emerald],
+                    borderWidth: 2,
+                    borderRadius: 10,
+                    borderSkipped: false,
+                    barThickness: 60
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Tasa de deserción: ${c.raw}%` } }
+                }
+            }
+        });
+
+        // ── CHART 3: Debtor ──
+        const ctx3 = document.getElementById('chartDebtor').getContext('2d');
+        new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: ['No Deudor', 'Deudor'],
+                datasets: [{
+                    label: 'Tasa de Deserción (%)',
+                    data: [28, 62],
+                    backgroundColor: [C.skyA, C.roseA],
+                    borderColor: [C.sky, C.rose],
+                    borderWidth: 2,
+                    borderRadius: 10,
+                    borderSkipped: false,
+                    barThickness: 60
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Tasa de deserción: ${c.raw}%` } }
+                }
+            }
+        });
+
+        // ── CHART 4: Tuition ──
+        const ctx4 = document.getElementById('chartTuition').getContext('2d');
+        new Chart(ctx4, {
+            type: 'bar',
+            data: {
+                labels: ['No Al Día', 'Al Día'],
+                datasets: [{
+                    label: 'Tasa de Deserción (%)',
+                    data: [85, 25],
+                    backgroundColor: [C.roseA, C.emeraldA],
+                    borderColor: [C.rose, C.emerald],
+                    borderWidth: 2,
+                    borderRadius: 10,
+                    borderSkipped: false,
+                    barThickness: 60
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Tasa de deserción: ${c.raw}%` } }
+                }
+            }
+        });
+
+        // ── CHART 5: Gender ──
+        const ctx5 = document.getElementById('chartGender').getContext('2d');
+        new Chart(ctx5, {
+            type: 'bar',
+            data: {
+                labels: ['Hombre', 'Mujer'],
+                datasets: [{
+                    label: 'Tasa de Deserción (%)',
+                    data: [45, 25],
+                    backgroundColor: [C.indigoA, 'rgba(236,72,153,0.7)'],
+                    borderColor: [C.indigo, '#ec4899'],
+                    borderWidth: 2,
+                    borderRadius: 10,
+                    borderSkipped: false,
+                    barThickness: 60
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Tasa de deserción: ${c.raw}%` } }
+                }
+            }
+        });
+
+        // ── CHART 6: Age ──
+        const ctx6 = document.getElementById('chartAge').getContext('2d');
+        new Chart(ctx6, {
+            type: 'bar',
+            data: {
+                labels: ['Desertores', 'No Desertores'],
+                datasets: [{
+                    label: 'Edad Promedio',
+                    data: [25.8, 21.2],
+                    backgroundColor: [C.amberA, C.cyanA],
+                    borderColor: [C.amber, C.cyan],
+                    borderWidth: 2,
+                    borderRadius: 10,
+                    borderSkipped: false,
+                    barThickness: 60
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: false, min: 15, max: 35, ticks: { callback: v => v + ' años' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Edad promedio: ${c.raw} años` } }
+                }
+            }
+        });
+
+        // ── CHART 7: Mother Education ──
+        const ctx7 = document.getElementById('chartMother').getContext('2d');
+        new Chart(ctx7, {
+            type: 'bar',
+            data: {
+                labels: ['Otro/Desc.', 'Técnico', 'Básica', 'Superior', 'Secundaria', 'Posgrado'],
+                datasets: [{
+                    label: 'Tasa de Deserción (%)',
+                    data: [64, 38, 29, 29, 28, 24],
+                    backgroundColor: [C.roseA, C.amberA, C.skyA, C.indigoA, C.violetA, C.emeraldA],
+                    borderColor: [C.rose, C.amber, C.sky, C.indigo, C.violet, C.emerald],
+                    borderWidth: 2, borderRadius: 8, borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                scales: {
+                    x: { beginAtZero: true, max: 80, ticks: { callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    y: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Deserción: ${c.raw}%` } }
+                }
+            }
+        });
+
+        // ── CHART 8: Father Education ──
+        const ctx8 = document.getElementById('chartFather').getContext('2d');
+        new Chart(ctx8, {
+            type: 'bar',
+            data: {
+                labels: ['Otro/Desc.', 'Posgrado', 'Técnico', 'Secundaria', 'Básica', 'Superior'],
+                datasets: [{
+                    label: 'Tasa de Deserción (%)',
+                    data: [61, 43, 35, 32, 28, 28],
+                    backgroundColor: [C.roseA, C.amberA, C.skyA, C.violetA, C.indigoA, C.emeraldA],
+                    borderColor: [C.rose, C.amber, C.sky, C.violet, C.indigo, C.emerald],
+                    borderWidth: 2, borderRadius: 8, borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                scales: {
+                    x: { beginAtZero: true, max: 80, ticks: { callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    y: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Deserción: ${c.raw}%` } }
+                }
+            }
+        });
+
+        // ── CHART 9: Grades Comparison ──
+        const ctx9 = document.getElementById('chartGrades').getContext('2d');
+        new Chart(ctx9, {
+            type: 'bar',
+            data: {
+                labels: ['1er Semestre', '2do Semestre'],
+                datasets: [
+                    {
+                        label: 'Desertores',
+                        data: [5.5, 3.2],
+                        backgroundColor: C.roseA, borderColor: C.rose,
+                        borderWidth: 2, borderRadius: 8, borderSkipped: false
+                    },
+                    {
+                        label: 'No Desertores',
+                        data: [12.1, 12.6],
+                        backgroundColor: C.emeraldA, borderColor: C.emerald,
+                        borderWidth: 2, borderRadius: 8, borderSkipped: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 18, title: { display: true, text: 'Promedio de Calificación', color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { position: 'top', labels: { padding: 16 } },
+                    tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw} pts` } }
+                }
+            }
+        });
+
+        // ── CHART 10: Units Approved ──
+        const ctx10 = document.getElementById('chartUnits').getContext('2d');
+        new Chart(ctx10, {
+            type: 'bar',
+            data: {
+                labels: ['1er Semestre', '2do Semestre'],
+                datasets: [
+                    {
+                        label: 'Desertores',
+                        data: [2.6, 1.5],
+                        backgroundColor: C.roseA, borderColor: C.rose,
+                        borderWidth: 2, borderRadius: 8, borderSkipped: false
+                    },
+                    {
+                        label: 'No Desertores',
+                        data: [5.2, 6.3],
+                        backgroundColor: C.emeraldA, borderColor: C.emerald,
+                        borderWidth: 2, borderRadius: 8, borderSkipped: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 10, title: { display: true, text: 'Materias Aprobadas', color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { position: 'top', labels: { padding: 16 } },
+                    tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw} materias` } }
+                }
+            }
+        });
+
+        // ── CHART 11: Correlation Matrix (CSS Heatmap) ──
+        const corrData = {
+            labels: ['Edad', 'Beca', 'Deudor', 'Pagos', 'Notas 1S', 'Notas 2S', 'Target', 'Género'],
+            matrix: [
+                [ 1.00, -0.19,  0.10, -0.18, -0.16, -0.17,  0.25,  0.15],
+                [-0.19,  1.00, -0.07,  0.14,  0.17,  0.18, -0.25, -0.17],
+                [ 0.10, -0.07,  1.00, -0.41, -0.10, -0.14,  0.23,  0.05],
+                [-0.18,  0.14, -0.41,  1.00,  0.25,  0.30, -0.43, -0.10],
+                [-0.16,  0.17, -0.10,  0.25,  1.00,  0.84, -0.48, -0.19],
+                [-0.17,  0.18, -0.14,  0.30,  0.84,  1.00, -0.57, -0.20],
+                [ 0.25, -0.25,  0.23, -0.43, -0.48, -0.57,  1.00,  0.20],
+                [ 0.15, -0.17,  0.05, -0.10, -0.19, -0.20,  0.20,  1.00]
+            ]
+        };
+
+        function corrColor(val) {
+            const abs = Math.abs(val);
+            if (val >= 0.7) return `rgba(99, 102, 241, ${0.4 + abs * 0.5})`;
+            if (val >= 0.3) return `rgba(99, 102, 241, ${0.15 + abs * 0.35})`;
+            if (val > 0)    return `rgba(99, 102, 241, ${abs * 0.25})`;
+            if (val <= -0.5) return `rgba(244, 63, 94, ${0.3 + abs * 0.4})`;
+            if (val <= -0.3) return `rgba(244, 63, 94, ${0.15 + abs * 0.35})`;
+            if (val < 0)    return `rgba(244, 63, 94, ${abs * 0.25})`;
+            return 'rgba(255,255,255,0.03)';
+        }
+
+        function corrTextColor(val) {
+            const abs = Math.abs(val);
+            return abs >= 0.4 ? '#f1f5f9' : '#94a3b8';
+        }
+
+        let corrHTML = '<table class="heatmap-table"><thead><tr><th></th>';
+        corrData.labels.forEach(l => { corrHTML += `<th>${l}</th>`; });
+        corrHTML += '</tr></thead><tbody>';
+        corrData.matrix.forEach((row, i) => {
+            corrHTML += `<tr><td class="row-header">${corrData.labels[i]}</td>`;
+            row.forEach(val => {
+                corrHTML += `<td class="heatmap-cell" style="background:${corrColor(val)};color:${corrTextColor(val)};">${val.toFixed(2)}</td>`;
+            });
+            corrHTML += '</tr>';
+        });
+        corrHTML += '</tbody></table>';
+        document.getElementById('correlationMatrix').innerHTML = corrHTML;
+
+        // ── CHART 13: Feature Importance Bar (Chart.js) ──
+        const ctx13 = document.getElementById('chartFeatureImportance').getContext('2d');
+        new Chart(ctx13, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'Mat. Aprob. 2S', 'Prom. Notas 2S', 'Mat. Aprob. 1S',
+                    'Pagos al Día', 'Prom. Notas 1S', 'Edad Ingreso',
+                    'Es Deudor', 'Posee Beca', 'Género'
+                ],
+                datasets: [{
+                    label: 'Importancia (Gini)',
+                    data: [0.299, 0.227, 0.150, 0.110, 0.072, 0.064, 0.038, 0.026, 0.014],
+                    backgroundColor: [
+                        C.indigoA, C.indigoA, C.violetA,
+                        C.amberA, C.violetA, C.cyanA,
+                        C.amberA, C.amberA, C.cyanA
+                    ],
+                    borderColor: [
+                        C.indigo, C.indigo, C.violet,
+                        C.amber, C.violet, C.cyan,
+                        C.amber, C.amber, C.cyan
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                scales: {
+                    x: { beginAtZero: true, max: 0.35, grid: { color: 'rgba(255,255,255,0.04)' } },
+                    y: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Importancia: ${c.raw.toFixed(3)}` } }
+                }
+            }
+        });
+
+        // ── NAVBAR SCROLL ──
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // ── MOBILE NAV TOGGLE ──
+        const navToggle = document.getElementById('navToggle');
+        const navLinks = document.getElementById('navLinks');
+        navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => navLinks.classList.remove('open'));
+        });
+
+        // ── ACTIVE NAV LINK ──
+        const sections = document.querySelectorAll('section[id]');
+        const navLinksAll = document.querySelectorAll('.nav-links a');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+            navLinksAll.forEach(l => {
+                l.classList.remove('active');
+                if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+            });
+        });
+
+        // ── INTERSECTION OBSERVER (Reveal + Metric Bars) ──
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    entry.target.querySelectorAll('.metric-bar-fill').forEach(bar => {
+                        const w = bar.getAttribute('data-width');
+                        if (w) setTimeout(() => { bar.style.width = w + '%'; }, 300);
+                    });
+                    entry.target.querySelectorAll('.feature-bar').forEach((bar, i) => {
+                        const w = bar.getAttribute('data-width');
+                        if (w) setTimeout(() => { bar.style.width = w + '%'; }, 200 + i * 100);
+                    });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '0px 0px -80px 0px', threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // ── KPI COUNTER ANIMATION ──
+        function animateCounter(el, target, suffix = '', prefix = '') {
+            const dur = 2000, fd = 1000 / 60, tf = Math.round(dur / fd);
+            let frame = 0;
+            const ease = t => 1 - Math.pow(1 - t, 4);
+            const counter = setInterval(() => {
+                frame++;
+                const p = ease(frame / tf);
+                el.textContent = prefix + Math.round(target * p).toLocaleString() + suffix;
+                if (frame === tf) clearInterval(counter);
+            }, fd);
+        }
+        const kpiObs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const v = entry.target.querySelector('.kpi-value');
+                    if (v) {
+                        animateCounter(v, parseInt(v.dataset.count), v.dataset.suffix || '', v.dataset.prefix || '');
+                    }
+                    kpiObs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('.kpi-card').forEach(c => kpiObs.observe(c));
+
+        // ── SIDEBAR ACTIVE LINK ──
+        const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+        const artHeadings = document.querySelectorAll('.article-body h2[id]');
+        window.addEventListener('scroll', () => {
+            let cur = '';
+            artHeadings.forEach(h => { if (window.scrollY >= h.offsetTop - 150) cur = h.id; });
+            sidebarLinks.forEach(l => {
+                l.classList.remove('active');
+                if (l.getAttribute('href') === '#' + cur) l.classList.add('active');
+            });
+        });
+
+        // ── SMOOTH SCROLL ──
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                const t = document.querySelector(this.getAttribute('href'));
+                if (t) {
+                    window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+                }
+            });
+        });
+
+    }); // end DOMContentLoaded
+    </script>
+</body>
+</html>

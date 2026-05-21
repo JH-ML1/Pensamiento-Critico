@@ -1,0 +1,97 @@
+Predicción de la deserción estudiantil en educación superior mediante 
+Machine Learning  
+1. Pregunta de investigación refinada  
+La deserción estudiantil en la educación superior constituye un problema relevante 
+debido a sus implicaciones académicas, sociales y económicas. Diversos estudios 
+han señalado la importancia de identificar tempranamente a los estudiantes en 
+riesgo con el f in de implementar estrategias de intervención   
+La pregunta de investigación del presente proyecto es:  
+“ ¿Qué tan efectivos son los modelos de Machine Learning para predecir la 
+deserción estudiantil en educación superior, y en qué medida las variables 
+socioeconómicas disponibles contribuyen al desempeño predictivo del modelo? ” 
+ 
+2. Tipo de pregunta y justificación  
+La pregunta es de tipo predictiva con componente explicativo . 
+Se clasifica como predictiva porque busca estimar la probabilidad de deserción a 
+partir de datos históricos mediante modelos de Machine Learning, práctica 
+ampliamente utilizada en la literatura reciente ( Ahmed A. A. Alharthi  et al., 2019).  
+Adicionalmente, incorpora un componente explicativo al analizar la influencia de 
+variables socioeconómicas en el desempeño del modelo, aunque sin establecer 
+relaciones causales, lo cual es consistente con estudios que combinan predicción 
+e interpretación   
+ 
+3. Descripción de los datos  
+El proyecto utiliza un dataset real de estudiantes de educación superior, disponible 
+en el repositorio UCI Machine Learning Repository , el cual contiene información 
+académica, demográfica y socioeconómica a nivel individual. Este tipo de datos es 
+común en estudios de predicción de deserción   
+Entre las variables se incluyen indicadores de rendimiento académico, 
+características personales y variables socioeconómicas como nivel educativo de 
+los padres o acceso a becas. La variable objetivo corresponde a la deserción 
+estudiantil.  
+El dataset presenta una estructura de corte transversal  y ha sido anonimizado, 
+siguiendo prácticas estándar en investigación con datos educativos  
+4. Diseño metodológico propuesto  
+El estudio adopta un enfoque cuantitativo de tipo predictivo , basado en datos 
+observacionales. Este enfoque es consistente con la mayoría de investigaciones 
+en Educational Data Mining, donde se busca identificar patrones que permitan 
+predecir el comportamiento estudiantil  
+Se implementan modelos de clasificación para estimar la probabilidad de 
+deserción, siguiendo enfoques ampliamente utilizados en la literatura, donde 
+algoritmos como Random Forest y regresión logística han demostrado buen 
+desempeño  
+Adicionalmente, se incorpora un componente interpretativo mediante el análisis de 
+importancia de variables, lo cual permite evaluar el papel de factores 
+socioeconómicos en la predicción, una línea de investigación creciente en estudios 
+recientes  
+ 
+5. Justificación de coherencia  
+El diseño metodológico es coherente con la pregunta de investigación, ya que 
+permite evaluar la capacidad predictiva de modelos utilizando datos reales. Este 
+enfoque está alineado con la literatura, que destaca el uso de Machine Learning 
+como herramienta p ara abordar la deserción estudiantil  
+Asimismo, la inclusión de variables socioeconómicas responde a la necesidad de 
+considerar factores estructurales en el análisis, tal como lo plantean modelos 
+teóricos clásicos sobre deserción  
+ 
+6. Limitaciones del diseño  
+Una de las principales limitaciones es que el diseño es observacional , lo que 
+impide establecer relaciones causales entre las variables y la deserción  
+Además, la literatura ha señalado que muchos modelos predictivos presentan 
+problemas de interpretabilidad y generalización, especialmente cuando se utilizan 
+datos de una sola institución  
+Otra limitación relevante es la disponibilidad de variables socioeconómicas, que en 
+muchos casos son limitadas o indirectas, lo que dificulta capturar completamente 
+el contexto del estudiante  
+ 
+7. Matriz de coherencia metodológica  
+Elemento  Descripción  
+Pregunta de 
+investigación  ¿Qué tan efectivos son los modelos de Machine Learning para 
+predecir la deserción estudiantil y cómo influyen las variables 
+socioeconómicas en el desempeño del modelo?  
+Tipo de pregunta  Predictiva con componente explicativo  
+Datos 
+disponibles  Dataset real (UCI), corte transversal, variables académicas, 
+demográficas y socioeconómicas  
+Diseño 
+metodológico  Enfoque cuantitativo, predictivo, observacional  
+Técnica o 
+modelo  Regresión logística y Random Forest  
+Enfoque 
+analítico  Evaluación predictiva + análisis de variables  
+Limitaciones  No causalidad, datos limitados, baja generalización  
+Justificación  Coherencia entre pregunta, datos y método  
+ 
+Referencias  
+• Leo Breiman  (2001). Random forests. Machine Learning , 45(1), 5 –32.  
+• Foster Provost , F., & Tom Fawcett , T. (2013). Data science for business . 
+O’Reilly Media.  
+• Cristóbal Romero , C., & Sebastián Ventura , S. (2020). Educational data 
+mining and learning analytics: An updated survey. WIREs Data Mining and 
+Knowledge Discovery , 10(3).  
+• Vincent Tinto , V. (1993). Leaving college: Rethinking the causes and cures 
+of student attrition . University of Chicago Press.  
+• Ahmed A. A. Alharthi , A. A. A., et al. (2019). Early prediction of student 
+dropout using machine learning: A systematic review. Computers & 
+Education .  

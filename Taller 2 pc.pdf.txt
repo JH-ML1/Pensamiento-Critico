@@ -1,0 +1,188 @@
+Jhabes Esteban Rodriguez Enriquez  
+ 
+Predicción de deserción universitaria con Machine Learning  
+1. Mini -protocolo  
+1. PICOC adaptado  
+Elemento   Definición  
+P (Population)    Estudiantes universitarios  
+I (Intervention)  Modelos de Machine Learning  para predecir deserción  
+C(Comparison)   Comparación entre modelos de Machine Learning o métodos        
+estadísticos  
+O (Outcome)   Precisión en la predicción de deserción estudiantil  
+C (Context)   Educación superior  
+  
+Pregunta de investigación:  
+¿Qué tan efectivos son los modelos de Machine Learning para predecir la 
+deserción de estudiantes universitarios utilizando variables académicas, sociales y 
+demográficas?  
+ 
+2. Cadena de búsqueda preliminar  
+Búsqueda realizada en Google Scholar, Scopus y IEEE Xplore.  
+Cadena de búsqueda:  
+("student dropout" OR "student attrition" OR "university dropout")  
+AND  
+("machine learning" OR "data mining")  
+AND  
+("prediction" OR "classification")  
+ 
+ 
+3. Criterios de inclusión  
+1. Artículos publicados entre 2019 y 2025  
+2. Estudios que utilicen Machine Learning para predecir deserción  
+3. Estudios enfocados en educación superior  
+ 
+4. Criterios de exclusión  
+1. Artículos sobre educación primaria o secundaria  
+2. Artículos que no reporten métricas de evaluación  
+3. Artículos sin descripción del modelo o metodología  
+ 
+5. QA Checklist (Quality Assessment)  
+Para evaluar la calidad de cada artículo se aplicaron las siguientes preguntas:  
+1. ¿El artículo describe claramente el dataset utilizado?  
+2. ¿Explica los modelos de Machine Learning aplicados?  
+3. ¿Reporta métricas de evaluación (accuracy, F1, recall, etc.)?  
+4. ¿Compara el modelo con otros métodos o algoritmos?  
+Cada pregunta se evalúa como Sí / Parcial / No.  
+ 
+6. Bases de datos utilizadas  
+Las búsquedas se realizaron en:  
+• Google Scholar  
+• Scopus  
+• IEEE Xplore  
+• ACM Digital Library  
+ 
+ 
+ 
+2. Tabla de inclusión / exclusión  
+Artículo  Año Incluido  Razón  
+A Study on Dropout Prediction for University 
+Students Using Machine Learning  2023  Sí Usa ML y dataset 
+universitario  
+Drop -Out Prediction in Higher Education 
+Using Imbalanced Dataset  2023  Sí Analiza predicción de 
+deserción  
+Predicting student dropouts with machine 
+learning  2024  Sí Usa datos 
+universitarios  
+Student Dropout Prediction Using Machine 
+Learning Techniques  2022  Sí Estudio comparativo 
+de modelos  
+Machine Learning Approaches for Student 
+Dropout Prediction  2019  Sí Revisión del campo  
+ 
+3. QA checklist aplicada  
+Artículo  Dataset claro  Modelos explicados  Métricas  Comparación  
+Paper 1  Sí Sí Sí Sí 
+Paper 2  Sí Sí Sí Parcial  
+Paper 3  Sí Sí Sí Sí 
+Paper 4  Parcial  Sí Sí Sí 
+Paper 5  Sí Sí Parcial  Sí 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+4. Matriz de extracción  
+Artículo  Dataset  Variables  Modelo  Métrica  Resultado  
+Cho et al., 
+2023  20.050 
+estudiantes  notas, créditos, 
+historial 
+académico  LightGBM  F1-score  0.84  
+Contreras 
+et al., 2023  datos 
+universitarios  23 variables 
+académicas  Random 
+Forest  Accuracy  >0.93  
+Study 
+Finland 
+University  LMS, notas, 
+demografía  Random 
+Forest, ML 
+models  Accuracy  alto 
+desempeño   
+Dasi & 
+Kanakala, 
+2022  dataset 
+educativo  variables 
+académicas  SVM, NN, 
+RF Accuracy  comparativo 
+de modelos  
+Mduma et 
+al., 2019  revisión 
+literatura  múltiples 
+datasets  varios 
+modelos  varios  revisión del 
+campo  
+ 
+5. Evaluación crítica de un artículo  
+Artículo analizado:  
+A Study on Dropout Prediction for University Students Using Machine Learning 
+(2023)  
+¿El artículo es sólido?  
+Sí, utiliza un dataset grande de 20.050 estudiantes y compara varios modelos de 
+Machine Learning.  
+Además:  
+• analiza varios algoritmos  
+• compara métricas  
+• maneja problema de desbalance de clases  
+ 
+ 
+ 
+Supuestos no declarados  
+El artículo no explica claramente:  
+• cómo se manejaron valores faltantes  
+• si existe sesgo socioeconómico en los datos  
+ 
+Decisiones metodológicas discutibles  
+• Se utilizan principalmente variables académicas  
+• No se consideran variables emocionales o psicológicas  
+Esto puede limitar la capacidad del modelo para explicar la deserción.  
+ 
+6. Identificación de patrones  
+Analizando los artículos revisados se identifican varios patrones.  
+ 
+1. ¿Qué modelo domina?  
+Los modelos más utilizados son:  
+• Random Forest  
+• Logistic Regression  
+• Support Vector Machine  
+• Gradient Boosting  
+En revisiones recientes, Random Forest aparece con frecuencia como uno de los 
+algoritmos más utilizados.  
+ 
+2. ¿Qué métrica domina?  
+Las métricas más utilizadas son:  
+• Accuracy  
+• F1-score  
+• Recall  
+3. ¿Qué nadie cuestiona?  
+La mayoría de estudios:  
+• usan variables académicas  
+• ignoran factores emocionales  
+• ignoran influencia del entorno social  
+Esto muestra una limitación en la modelación del fenómeno de deserción.  
+ 
+4. ¿Dónde hay un vacío de investigación?  
+Se identifican varios vacíos:  
+1. Integración de factores emocionales o psicológicos  
+2. Uso de Explainable AI  
+3. Inclusión de variables sociales o redes de apoyo  
+4. Estudios en países en desarrollo  
+Además, algunas revisiones indican que gran parte de la investigación se 
+concentra en países desarrollados.  
+ 
+7. Implicación para el proyecto  
+El análisis sugiere que los modelos actuales predicen la deserción principalmente 
+utilizando datos académicos.  
+Sin embargo, la deserción estudiantil es un fenómeno complejo que también 
+involucra:  
+• factores emocionales  
+• factores sociales  
+• bienestar psicológico  
+Por lo tanto, una posible contribución del proyecto es desarrollar un modelo que 
+incluya variables académicas, sociales y emocionales, lo cual podría mejorar la 
+capacidad de predicción y comprensión del fenómeno de deserción universitaria.  
+ 
